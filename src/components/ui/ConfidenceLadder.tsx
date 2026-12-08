@@ -1,7 +1,9 @@
-import { ArrowRight, Check, Flame, MapPin } from 'lucide-react';
+import { ArrowRight, Check, Flame } from 'lucide-react';
 import type { Confidence } from '../../lib/types';
 import { CONFIDENCE_META } from '../../lib/hazardMeta';
+import { INCIDENT_CONFIG, LEGEND_INCIDENTS } from '../../lib/incidentConfig';
 import { cn } from '../../lib/utils';
+import { Twemoji } from './Twemoji';
 
 const STEPS: Confidence[] = ['reported', 'verified', 'confirmed'];
 
@@ -68,12 +70,12 @@ export function ConfidenceLadder({
 export function RingSample({ ring }: { ring: string }) {
   return (
     <span className="relative inline-flex h-7 w-7 items-center justify-center">
-      <span className="flex h-6 w-6 items-center justify-center rounded-full bg-accent-blue text-white">
-        <MapPin size={12} />
+      <span className="flex h-6 w-6 items-center justify-center rounded-full bg-white shadow-sm">
+        <Twemoji code={INCIDENT_CONFIG.accident.code} size={14} />
       </span>
       <span
         className={cn(
-          'absolute inset-0 rounded-full border-2 border-accent-blue/80',
+          'absolute inset-0 rounded-full border-2 border-accent-blue/90',
           ring === 'dashed' && 'border-dashed',
           ring === 'dotted' && 'border-dotted border-[3px]',
         )}
@@ -92,7 +94,7 @@ export function LegendCard({
   onToggleResources: () => void;
 }) {
   return (
-    <div className="floating-card pointer-events-auto absolute left-3 right-3 top-[212px] z-30 w-auto p-3.5 sm:left-6 sm:right-auto sm:top-[190px] sm:w-[330px]">
+    <div className="floating-card thin-scrollbar pointer-events-auto absolute bottom-[132px] left-3 right-3 z-30 max-h-[calc(100dvh-190px)] w-auto overflow-y-auto p-3.5 sm:bottom-[92px] sm:left-6 sm:right-auto sm:max-h-[calc(100dvh-150px)] sm:w-[330px]">
       <div className="flex items-center justify-between">
         <h3 className="text-[11px] font-bold uppercase tracking-[0.12em] text-ink-2">Map legend</h3>
         <button
@@ -105,29 +107,21 @@ export function LegendCard({
       </div>
 
       <div className="mt-3 grid grid-cols-1 gap-2 text-[11px] text-ink-2">
+        <div className="grid grid-cols-2 gap-x-2 gap-y-1.5">
+          {LEGEND_INCIDENTS.map((kind) => (
+            <div key={kind} className="flex items-center gap-1.5 text-[11px] text-ink-2">
+              <Twemoji code={INCIDENT_CONFIG[kind].code} size={16} />
+              <span className="font-medium">{INCIDENT_CONFIG[kind].short}</span>
+            </div>
+          ))}
+        </div>
         <div className="flex items-center gap-2">
           <span className="h-3.5 w-3.5 rounded-sm border border-critical bg-critical/15" />
-          NWS warning
+          Warning polygon
           <span className="ml-auto flex items-center gap-2">
             <span className="h-3.5 w-3.5 rounded-sm border border-warning bg-warning/15" />
-            NWS watch
+            Watch
           </span>
-        </div>
-        <div className="flex items-center gap-2">
-          <span className="relative flex h-7 w-7 items-center justify-center">
-            <span className="flex h-6 w-6 items-center justify-center rounded-full bg-accent-blue text-[9px] font-bold text-white">
-              <MapPin size={11} />
-            </span>
-            <span className="absolute inset-0 rounded-full border-2 border-dotted border-accent-blue/70" />
-          </span>
-          Community report
-          <span className="ml-auto text-[10px] text-ink-2/80">ring = confidence</span>
-        </div>
-        <div className="flex items-center gap-2">
-          <span className="flex h-6 w-6 items-center justify-center rounded-full bg-primary text-white">
-            <Flame size={12} />
-          </span>
-          Open shelter / warming resource
         </div>
         <div className="flex items-center gap-2">
           <span className="ml-1 h-3 w-3 rounded-full border-2 border-white bg-accent-blue shadow" />

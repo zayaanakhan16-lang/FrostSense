@@ -141,7 +141,7 @@ export function WatchModal({ open, onClose, initialCenter, initialLabel }: Watch
             Watch areas are stored on this device. Alerts are not a substitute for official
             warnings.
           </p>
-          <button type="button" onClick={enable} disabled={busy} className="btn-primary h-10 px-5">
+          <button type="button" onClick={enable} disabled={busy} className="btn-sky h-10 px-5">
             {busy ? <Loader2 size={15} className="animate-spin" /> : <BellRing size={15} />}
             {busy ? 'Saving…' : buttonLabel}
           </button>

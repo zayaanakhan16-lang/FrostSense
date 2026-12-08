@@ -5,10 +5,9 @@ import type { Feature, FeatureCollection, Geometry } from 'geojson';
 import type { Hazard, WatchedArea } from '../../lib/types';
 import { circlePolygon } from '../../lib/utils';
 import { createPinElement } from './pinIcon';
-import { MAP_STYLE_URL } from '../../lib/mapStyle';
+import { MAP_STYLE } from '../../lib/mapStyle';
 import type { Coords } from '../../hooks/useGeolocation';
 
-const STYLE_URL = MAP_STYLE_URL;
 const EMPTY_FC: FeatureCollection = { type: 'FeatureCollection', features: [] };
 
 export interface MapFlyTarget {
@@ -32,19 +31,35 @@ interface MapViewProps {
   watches: WatchedArea[];
   flyTo: MapFlyTarget | null;
   layers: { alerts: boolean; reports: boolean; resources: boolean };
+  projection: 'globe' | 'flat';
   onCenterChange: (center: MapCenter) => void;
   onMapReady?: (map: maplibregl.Map | null) => void;
+}
+
+function alertKind(hazard: Hazard): 'cold' | 'flood' | 'storm' {
+  if (hazard.type === 'cold') return 'cold';
+  if (hazard.type === 'flood') return 'flood';
+  return 'storm';
 }
 
 function alertFeatures(hazards: Hazard[]): FeatureCollection {
   const features: Feature[] = hazards
     .filter((h) => h.layer === 'alert' && h.geometry)
-    .map((h) => ({
-      type: 'Feature',
-      id: h.id,
-      properties: { id: h.id, severity: h.severity, title: h.title },
-      geometry: h.geometry as unknown as Geometry,
-    }));
+    .map((h) => {
+      const kind = alertKind(h);
+      return {
+        type: 'Feature',
+        id: h.id,
+        properties: {
+          id: h.id,
+          severity: h.severity,
+          title: h.title,
+          kind,
+          coldCritical: kind === 'cold' && h.severity === 'critical',
+        },
+        geometry: h.geometry as unknown as Geometry,
+      };
+    });
   return { type: 'FeatureCollection', features };
 }
 
@@ -67,6 +82,7 @@ export function MapView({
   watches,
   flyTo,
   layers,
+  projection,
   onCenterChange,
   onMapReady,
 }: MapViewProps) {
@@ -82,20 +98,24 @@ export function MapView({
   const readyRef = useRef(false);
   const [ready, setReady] = useState(false);
   const [failed, setFailed] = useState(false);
+  const projectionRef = useRef(projection);
+  const autoRotatingRef = useRef(false);
 
   onSelectRef.current = onSelect;
+  projectionRef.current = projection;
   onCenterRef.current = onCenterChange;
   onMapReadyRef.current = onMapReady;
   hazardsRef.current = hazards;
 
   useEffect(() => {
     if (!containerRef.current || mapRef.current) return;
+    const startsGlobed = projectionRef.current === 'globe';
     const map = new maplibregl.Map({
       container: containerRef.current,
-      style: STYLE_URL,
-      center: [-98.5795, 39.8283],
-      zoom: 3.6,
-      minZoom: 2.2,
+      style: MAP_STYLE,
+      center: startsGlobed ? [15, 25] : [-98.5795, 39.8283],
+      zoom: startsGlobed ? 2.4 : 3.6,
+      minZoom: 2.1,
       maxZoom: 14,
       attributionControl: false,
       dragRotate: false,
@@ -114,6 +134,8 @@ export function MapView({
       window.clearTimeout(failTimer);
       setFailed(false);
 
+      map.setProjection({ type: projectionRef.current === 'globe' ? 'globe' : 'mercator' });
+
       map.addSource('alerts', { type: 'geojson', data: EMPTY_FC });
       map.addLayer({
         id: 'alerts-fill',
@@ -121,17 +143,22 @@ export function MapView({
         source: 'alerts',
         paint: {
           'fill-color': [
-            'match',
-            ['get', 'severity'],
-            'critical',
-            '#DC2626',
-            'warning',
-            '#EA580C',
-            'advisory',
-            '#FBBF24',
-            '#38BDF8',
+            'case',
+            ['==', ['get', 'kind'], 'cold'],
+            '#1E3A8A',
+            [
+              'match',
+              ['get', 'severity'],
+              'critical',
+              '#DC2626',
+              'warning',
+              '#EA580C',
+              'advisory',
+              '#FBBF24',
+              '#38BDF8',
+            ],
           ],
-          'fill-opacity': 0.15,
+          'fill-opacity': ['case', ['==', ['get', 'kind'], 'cold'], 0.3, 0.2],
         },
       });
       map.addLayer({
@@ -140,18 +167,65 @@ export function MapView({
         source: 'alerts',
         paint: {
           'line-color': [
-            'match',
-            ['get', 'severity'],
-            'critical',
-            '#DC2626',
-            'warning',
-            '#EA580C',
-            'advisory',
-            '#F59E0B',
-            '#38BDF8',
+            'case',
+            ['==', ['get', 'kind'], 'cold'],
+            '#93C5FD',
+            [
+              'match',
+              ['get', 'severity'],
+              'critical',
+              '#DC2626',
+              'warning',
+              '#EA580C',
+              'advisory',
+              '#F59E0B',
+              '#38BDF8',
+            ],
           ],
-          'line-width': 1.4,
-          'line-opacity': 0.85,
+          'line-width': 1.6,
+          'line-opacity': 0.9,
+        },
+      });
+      map.addLayer({
+        id: 'alerts-glow',
+        type: 'line',
+        source: 'alerts',
+        paint: {
+          'line-color': [
+            'case',
+            ['==', ['get', 'kind'], 'cold'],
+            '#60A5FA',
+            [
+              'match',
+              ['get', 'severity'],
+              'critical',
+              '#DC2626',
+              'warning',
+              '#EA580C',
+              'advisory',
+              '#FBBF24',
+              '#38BDF8',
+            ],
+          ],
+          'line-width': 10,
+          'line-opacity': 0.28,
+          'line-blur': 4,
+        },
+      });
+      map.addLayer({
+        id: 'alerts-pulse',
+        type: 'line',
+        source: 'alerts',
+        filter: [
+          'any',
+          ['==', ['get', 'coldCritical'], true],
+          ['==', ['get', 'severity'], 'critical'],
+        ],
+        paint: {
+          'line-color': '#DC2626',
+          'line-width': 7,
+          'line-opacity': 0.2,
+          'line-blur': 2,
         },
       });
 
@@ -160,17 +234,17 @@ export function MapView({
         id: 'watches-fill',
         type: 'fill',
         source: 'watches',
-        paint: { 'fill-color': '#1E3A8A', 'fill-opacity': 0.05 },
+        paint: { 'fill-color': '#38BDF8', 'fill-opacity': 0.08 },
       });
       map.addLayer({
         id: 'watches-line',
         type: 'line',
         source: 'watches',
         paint: {
-          'line-color': '#1E3A8A',
+          'line-color': '#38BDF8',
           'line-width': 1.6,
           'line-dasharray': [2, 2],
-          'line-opacity': 0.55,
+          'line-opacity': 0.8,
         },
       });
 
@@ -178,14 +252,50 @@ export function MapView({
       onMapReadyRef.current?.(map);
       const center = map.getCenter();
       onCenterRef.current({ lat: center.lat, lng: center.lng, zoom: map.getZoom() });
+
+      if (
+        projectionRef.current === 'globe' &&
+        !window.location.search.includes('hazard=') &&
+        !window.location.search.includes('static=1') &&
+        !window.matchMedia('(prefers-reduced-motion: reduce)').matches
+      ) {
+        let rotating = true;
+        autoRotatingRef.current = true;
+        const canvas = map.getCanvas();
+        const stopRotation = () => {
+          rotating = false;
+          autoRotatingRef.current = false;
+        };
+        canvas.addEventListener('pointerdown', stopRotation);
+        canvas.addEventListener('wheel', stopRotation, { passive: true });
+        canvas.addEventListener('touchstart', stopRotation, { passive: true });
+        const timer = window.setInterval(() => {
+          if (!rotating || !autoRotatingRef.current) {
+            window.clearInterval(timer);
+            return;
+          }
+          const current = map.getCenter();
+          map.setCenter([current.lng - 0.11, current.lat]);
+        }, 50);
+        map.once('remove', () => {
+          rotating = false;
+          autoRotatingRef.current = false;
+          window.clearInterval(timer);
+          canvas.removeEventListener('pointerdown', stopRotation);
+          canvas.removeEventListener('wheel', stopRotation);
+          canvas.removeEventListener('touchstart', stopRotation);
+        });
+      }
     });
 
     map.on('moveend', () => {
+      if (autoRotatingRef.current) return;
       const center = map.getCenter();
       onCenterRef.current({ lat: center.lat, lng: center.lng, zoom: map.getZoom() });
     });
 
     map.on('click', (event) => {
+      autoRotatingRef.current = false;
       const features = map.queryRenderedFeatures(event.point, { layers: ['alerts-fill'] });
       const id = features[0]?.properties?.id as string | undefined;
       if (id) {
@@ -230,18 +340,35 @@ export function MapView({
   useEffect(() => {
     const map = mapRef.current;
     if (!map || !ready) return;
+    map.setProjection({ type: projection === 'globe' ? 'globe' : 'mercator' });
+  }, [projection, ready]);
+
+  useEffect(() => {
+    const map = mapRef.current;
+    if (!map || !ready) return;
+    let bright = false;
+    const id = window.setInterval(() => {
+      bright = !bright;
+      map.setPaintProperty('alerts-pulse', 'line-opacity', bright ? 0.6 : 0.15);
+    }, 950);
+    return () => window.clearInterval(id);
+  }, [ready]);
+
+  useEffect(() => {
+    const map = mapRef.current;
+    if (!map || !ready) return;
     const selected = selectedId ?? '';
     map.setPaintProperty('alerts-fill', 'fill-opacity', [
       'case',
       ['==', ['get', 'id'], selected],
-      0.3,
-      0.15,
+      0.42,
+      ['case', ['==', ['get', 'kind'], 'cold'], 0.3, 0.22],
     ]);
     map.setPaintProperty('alerts-line', 'line-width', [
       'case',
       ['==', ['get', 'id'], selected],
-      2.8,
-      1.4,
+      3,
+      1.6,
     ]);
   }, [selectedId, ready]);
 
@@ -257,6 +384,7 @@ export function MapView({
     if (!map || !ready) return;
 
     const wanted = hazards.filter((h) => {
+      if (h.layer === 'alert') return layers.alerts;
       if (h.layer === 'report') return layers.reports;
       if (h.layer === 'resource') return layers.resources;
       return false;
@@ -285,6 +413,39 @@ export function MapView({
       markersRef.current.set(hazard.id, { marker, el });
     }
   }, [hazards, selectedId, layers.reports, layers.resources, ready]);
+
+  useEffect(() => {
+    const map = mapRef.current;
+    if (!map || !ready) return;
+
+    const updateVisibility = () => {
+      const center = map.getCenter();
+      const centerLat = (center.lat * Math.PI) / 180;
+      const isGlobe = projection === 'globe';
+      for (const entry of markersRef.current.values()) {
+        if (!isGlobe) {
+          entry.el.style.display = '';
+          continue;
+        }
+        const point = entry.marker.getLngLat();
+        const lat = (point.lat * Math.PI) / 180;
+        const dLng = ((((point.lng - center.lng + 540) % 360) - 180) * Math.PI) / 180;
+        const cosAngle =
+          Math.sin(lat) * Math.sin(centerLat) +
+          Math.cos(lat) * Math.cos(centerLat) * Math.cos(dLng);
+        const angle = Math.acos(Math.max(-1, Math.min(1, cosAngle)));
+        entry.el.style.display = angle < (Math.PI / 2) * 0.97 ? '' : 'none';
+      }
+    };
+
+    map.on('move', updateVisibility);
+    map.on('moveend', updateVisibility);
+    updateVisibility();
+    return () => {
+      map.off('move', updateVisibility);
+      map.off('moveend', updateVisibility);
+    };
+  }, [ready, projection, hazards]);
 
   useEffect(() => {
     const map = mapRef.current;
@@ -383,7 +544,7 @@ export function MapView({
           <p className="max-w-sm text-[13px] text-ink-2">
             Check your connection and try again. Live alerts are still available from the NWS feed.
           </p>
-          <button type="button" className="btn-primary mt-1" onClick={() => window.location.reload()}>
+          <button type="button" className="btn-sky mt-1" onClick={() => window.location.reload()}>
             Retry
           </button>
         </div>

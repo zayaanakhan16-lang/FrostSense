@@ -13,17 +13,19 @@ import {
   MapPin,
   ShieldCheck,
   Share2,
+  Snowflake,
   X,
   XCircle,
 } from 'lucide-react';
 import type { Hazard } from '../../lib/types';
 import { CONFIDENCE_META, REPORT_TYPE_META, SEVERITY_META } from '../../lib/hazardMeta';
 import { cn, formatCoord, formatDateTime, timeAgo } from '../../lib/utils';
-import { formatTemp, weatherLabel } from '../../lib/weather';
+import { formatTemp, frostbiteRisk, weatherLabel } from '../../lib/weather';
 import { ConfidenceLadder } from '../ui/ConfidenceLadder';
 import { VerdictRow } from '../ui/VerdictRow';
 import { PinGlyph } from '../map/pinIcon';
 import { useToast } from '../ui/Toast';
+import { useWeather } from '../../hooks/useWeather';
 
 interface DetailPanelProps {
   hazard: Hazard | null;
@@ -78,6 +80,14 @@ export function DetailPanel({ hazard, onClose, onCenter, onResolve }: DetailPane
   const verification = hazard?.aiVerification ?? hazard?.report?.ai_verification ?? null;
   const isAlert = hazard?.layer === 'alert';
   const isReport = hazard?.layer === 'report';
+  const coldHazard =
+    hazard != null && ['cold', 'frostbite', 'extreme_cold'].includes(hazard.type);
+  const frostbiteWeatherQuery = useWeather(
+    coldHazard && hazard ? hazard.lat : null,
+    coldHazard && hazard ? hazard.lng : null,
+  );
+  const frostbiteWeather = frostbiteWeatherQuery.weather ?? verification?.weather ?? null;
+  const frostbite = frostbiteWeather ? frostbiteRisk(frostbiteWeather.apparent) : null;
   const isResource = hazard?.layer === 'resource';
   const typeLabel =
     hazard && isReport
@@ -190,6 +200,55 @@ export function DetailPanel({ hazard, onClose, onCenter, onResolve }: DetailPane
                 {hazard.description}
               </p>
             </section>
+
+            {coldHazard && (
+              <section
+                className={cn(
+                  'rounded-xl border p-3',
+                  frostbite?.tone === 'critical'
+                    ? 'border-red-200 bg-red-50/80'
+                    : frostbite?.tone === 'warning'
+                      ? 'border-amber-200 bg-amber-50/80'
+                      : 'border-sky-200 bg-sky-50/70',
+                )}
+              >
+                <h3
+                  className={cn(
+                    'flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-[0.12em]',
+                    frostbite?.tone === 'critical'
+                      ? 'text-red-700'
+                      : frostbite?.tone === 'warning'
+                        ? 'text-amber-700'
+                        : 'text-sky-700',
+                  )}
+                >
+                  <Snowflake size={12} />
+                  Frostbite risk
+                </h3>
+                {frostbite ? (
+                  <>
+                    <p className="mt-1 text-[15px] font-bold tracking-tight text-ink">
+                      {frostbite.label}
+                    </p>
+                    <p className="mt-0.5 text-[11px] leading-relaxed text-ink-2">
+                      {frostbite.detail}
+                    </p>
+                    <p className="mono mt-1.5 text-[10px] text-ink-2/80">
+                      Apparent {formatTemp(frostbiteWeather!.apparent)} · wind{' '}
+                      {Math.round(frostbiteWeather!.wind)} km/h · humidity{' '}
+                      {Math.round(frostbiteWeather!.humidity)}%
+                    </p>
+                  </>
+                ) : frostbiteWeatherQuery.loading ? (
+                  <p className="mt-1 text-[11px] text-ink-2">Checking live wind chill…</p>
+                ) : (
+                  <p className="mt-1 text-[11px] text-ink-2">
+                    Live conditions are unavailable for this location. Use the NWS warning for
+                    official cold-weather guidance.
+                  </p>
+                )}
+              </section>
+            )}
 
             {hazard.instruction && (
               <section className="rounded-xl border border-amber-200 bg-amber-50/70 p-3">

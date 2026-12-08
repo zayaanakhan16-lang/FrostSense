@@ -2,16 +2,20 @@ import { useEffect, useRef, useState } from 'react';
 import maplibregl from 'maplibre-gl';
 import {
   Camera,
+  Car,
   CarFront,
   CheckCircle2,
   CircleAlert,
   CloudRain,
   CloudSnow,
   Crosshair,
+  House,
   ImagePlus,
   Loader2,
   MapPin,
   Snowflake,
+  ThermometerSnowflake,
+  TriangleAlert,
   Waves,
   Wind,
   X,
@@ -23,7 +27,7 @@ import type { AiVerification, HazardReport, ReportType } from '../../lib/types';
 import { REPORT_TYPES } from '../../lib/hazardMeta';
 import { compressImage, reportStore } from '../../lib/reports';
 import { verifyReport } from '../../lib/verification';
-import { MAP_STYLE_URL } from '../../lib/mapStyle';
+import { MAP_STYLE } from '../../lib/mapStyle';
 import { formatCoord } from '../../lib/utils';
 import { Modal } from '../ui/Modal';
 import { VerdictRow } from '../ui/VerdictRow';
@@ -31,14 +35,20 @@ import { useToast } from '../ui/Toast';
 import { useGeolocation } from '../../hooks/useGeolocation';
 
 const TYPE_ICONS: Record<ReportType, LucideIcon> = {
+  extreme_cold: ThermometerSnowflake,
+  frostbite: Snowflake,
+  car_snowed: CarFront,
+  car_accident: Car,
+  ice_breaking: TriangleAlert,
+  downed_line: Zap,
+  roof_collapse: House,
+  flood: Waves,
+  other: CircleAlert,
   black_ice: Snowflake,
   snow: CloudSnow,
-  downed_line: Zap,
-  flood: Waves,
   freezing_rain: CloudRain,
   whiteout: Wind,
   stranded: CarFront,
-  other: CircleAlert,
 };
 
 interface LatLng {
@@ -88,7 +98,7 @@ function LocationPicker({
     const start = initialRef.current;
     const map = new maplibregl.Map({
       container: containerRef.current,
-      style: MAP_STYLE_URL,
+      style: MAP_STYLE,
       center: start ? [start.lng, start.lat] : [-98.5795, 39.8283],
       zoom: start ? 11 : 3.6,
       attributionControl: false,
@@ -159,7 +169,7 @@ export function ReportModal({
 }: ReportModalProps) {
   const toast = useToast();
   const { locate } = useGeolocation();
-  const [type, setType] = useState<ReportType>('black_ice');
+  const [type, setType] = useState<ReportType>('car_snowed');
   const [description, setDescription] = useState('');
   const [location, setLocation] = useState<LatLng | null>(null);
   const [locationSource, setLocationSource] = useState<'gps' | 'map'>('map');
@@ -176,7 +186,7 @@ export function ReportModal({
   defaultRef.current = defaultCenter;
 
   const reset = () => {
-    setType('black_ice');
+    setType('car_snowed');
     setDescription('');
     setPhoto(null);
     setPhotoBusy(false);
@@ -298,7 +308,7 @@ export function ReportModal({
               type="button"
               onClick={submit}
               disabled={phase === 'verifying'}
-              className="btn-orange h-10 px-5"
+              className="btn-navy h-10 px-5"
             >
               {phase === 'verifying' ? (
                 <>
@@ -365,7 +375,7 @@ export function ReportModal({
                   onView(result.report);
                   onClose();
                 }}
-                className="btn-primary h-9 px-4 text-[13px]"
+                className="btn-sky h-9 px-4 text-[13px]"
               >
                 <MapPin size={14} />
                 View on map
@@ -395,7 +405,7 @@ export function ReportModal({
               </h3>
               <span className="text-[10px] text-ink-2/70">Required</span>
             </div>
-            <div className="mt-2 grid grid-cols-2 gap-2">
+            <div className="mt-2 grid grid-cols-2 gap-2 sm:grid-cols-3">
               {REPORT_TYPES.map((option) => {
                 const Icon = TYPE_ICONS[option.value];
                 const active = type === option.value;

@@ -209,7 +209,7 @@ export function ResourcesPage() {
               Live NWS alerts, verified community reports and open shelters.
             </p>
           </div>
-          <Link to="/" className="btn-primary h-10 shrink-0 px-5 text-[13px]">
+          <Link to="/" className="btn-sky h-10 shrink-0 px-5 text-[13px]">
             Open the map
             <ArrowRight size={14} />
           </Link>

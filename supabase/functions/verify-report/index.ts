@@ -11,14 +11,20 @@ const CORS = {
 };
 
 const REPORT_TYPES = [
+  'extreme_cold',
+  'frostbite',
+  'car_snowed',
+  'car_accident',
+  'ice_breaking',
+  'downed_line',
+  'roof_collapse',
+  'flood',
+  'other',
   'black_ice',
   'snow',
-  'downed_line',
-  'flood',
   'freezing_rain',
   'whiteout',
   'stranded',
-  'other',
 ];
 
 interface Verdict {

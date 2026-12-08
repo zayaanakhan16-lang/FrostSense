@@ -2,9 +2,10 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import type { Map as MapLibreMap } from 'maplibre-gl';
 import type { AiVerification, Hazard, HazardReport } from '../lib/types';
-import { REPORT_TYPE_META, SNOW_ICE_TYPES } from '../lib/hazardMeta';
+import { REPORT_TYPE_META, reportSeverity } from '../lib/hazardMeta';
 import { kmBetween } from '../lib/utils';
 import { reportStore } from '../lib/reports';
+import { SEED_INCIDENTS, SEED_RESOURCES } from '../lib/seed';
 import { useNwsAlerts } from '../hooks/useNwsAlerts';
 import { useReports, useWatches } from '../hooks/useStores';
 import { useShelters } from '../hooks/useShelters';
@@ -19,6 +20,8 @@ import { ReportButton, WatchCta } from '../components/map/MapActions';
 import { StatusPill } from '../components/map/StatusPill';
 import { ZoomControls } from '../components/map/ZoomControls';
 import { WeatherCard } from '../components/map/WeatherCard';
+import { ProjectionToggle } from '../components/map/ProjectionToggle';
+import { FrostbiteIndicator } from '../components/map/FrostbiteIndicator';
 import { LegendCard } from '../components/ui/ConfidenceLadder';
 import { DetailPanel } from '../components/panels/DetailPanel';
 import { ReportModal } from '../components/modals/ReportModal';
@@ -27,14 +30,16 @@ import { useToast } from '../components/ui/Toast';
 import { notificationsSupported } from '../lib/notifications';
 import type { GeoResult } from '../lib/types';
 
-const INITIAL_CENTER: MapCenter = { lat: 39.8283, lng: -98.5795, zoom: 3.6 };
+const INITIAL_CENTER: MapCenter = { lat: 25, lng: -30, zoom: 2.5 };
+const SEED_ENABLED = (import.meta.env.VITE_SEED_DATA as string | undefined) !== 'false';
 
 export function MapPage() {
   const toast = useToast();
   const [searchParams, setSearchParams] = useSearchParams();
   const [windowHours, setWindowHours] = useState(24);
-  const [snowIceOnly, setSnowIceOnly] = useState(false);
+  const [frostbiteOn, setFrostbiteOn] = useState(true);
   const [legendOpen, setLegendOpen] = useState(false);
+  const [projection, setProjection] = useState<'globe' | 'flat'>('globe');
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [center, setCenter] = useState<MapCenter>(INITIAL_CENTER);
   const [flyTo, setFlyTo] = useState<MapFlyTarget | null>(null);
@@ -60,10 +65,10 @@ export function MapPage() {
       const starts = hazard.starts ? Date.parse(hazard.starts) : NaN;
       const stillActive = !Number.isFinite(ends) || ends > now;
       const insideWindow = !Number.isFinite(starts) || starts <= cutoff;
-      const matchesType = !snowIceOnly || SNOW_ICE_TYPES.has(hazard.type);
-      return stillActive && insideWindow && matchesType;
+      const matchesLayer = frostbiteOn || hazard.type !== 'cold';
+      return stillActive && insideWindow && matchesLayer;
     });
-  }, [nws.hazards, windowHours, snowIceOnly]);
+  }, [nws.hazards, windowHours, frostbiteOn]);
 
   const reportHazards = useMemo(() => {
     const now = Date.now();
@@ -74,14 +79,13 @@ export function MapPage() {
         const created = Date.parse(report.created_at);
         return !Number.isFinite(created) || created >= cutoff;
       })
-      .filter((report) => !snowIceOnly || SNOW_ICE_TYPES.has(report.type))
       .map<Hazard>((report) => ({
         id: `report:${report.id}`,
         layer: 'report',
         type: report.type,
         title: `${REPORT_TYPE_META[report.type]?.label ?? 'Hazard'} reported`,
         description: report.description?.trim() || 'No description supplied.',
-        severity: 'info',
+        severity: reportSeverity(report.type),
         confidence: report.confidence,
         sources: report.ai_verification?.weather ? ['Community', 'Open-Meteo'] : ['Community'],
         lat: report.latitude,
@@ -90,11 +94,14 @@ export function MapPage() {
         aiVerification: report.ai_verification,
         report,
       }));
-  }, [reports, windowHours, snowIceOnly]);
+  }, [reports, windowHours]);
 
   const hazards = useMemo(() => {
-    const resources = layers.resources ? shelters : [];
-    return [...visibleAlerts, ...reportHazards, ...resources];
+    const seededIncidents = SEED_ENABLED ? SEED_INCIDENTS : [];
+    const resources = layers.resources
+      ? [...shelters, ...(SEED_ENABLED ? SEED_RESOURCES : [])]
+      : [];
+    return [...visibleAlerts, ...seededIncidents, ...reportHazards, ...resources];
   }, [visibleAlerts, reportHazards, shelters, layers.resources]);
 
   const watchHazards = useMemo(
@@ -221,6 +228,7 @@ export function MapPage() {
         watches={watches}
         flyTo={flyTo}
         layers={layers}
+        projection={projection}
         onCenterChange={onCenterChange}
         onMapReady={onMapReady}
       />
@@ -232,11 +240,15 @@ export function MapPage() {
       <FilterPills
         windowHours={windowHours}
         onWindowChange={setWindowHours}
-        snowIceOnly={snowIceOnly}
-        onToggleSnowIce={() => setSnowIceOnly((value) => !value)}
+        incidentsOn={layers.reports}
+        onToggleIncidents={() => setLayers((l) => ({ ...l, reports: !l.reports }))}
+        frostbiteOn={frostbiteOn}
+        onToggleFrostbite={() => setFrostbiteOn((value) => !value)}
         legendOpen={legendOpen}
         onToggleLegend={() => setLegendOpen((value) => !value)}
       />
+
+      <ProjectionToggle value={projection} onChange={setProjection} />
 
       {legendOpen && (
         <LegendCard
@@ -253,6 +265,11 @@ export function MapPage() {
         loading={weather.loading}
         error={weather.error}
         label={selected ? selected.title : 'Map center'}
+      />
+
+      <FrostbiteIndicator
+        apparent={weather.weather?.apparent ?? null}
+        loading={weather.loading}
       />
 
       <StatusPill

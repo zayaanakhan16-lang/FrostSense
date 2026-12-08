@@ -36,7 +36,7 @@ const PRINCIPLES = [
 
 const STACK = [
   ['Frontend', 'React 18 · TypeScript · Vite · Tailwind CSS'],
-  ['Map', 'MapLibre GL JS · CARTO Positron basemap'],
+  ['Map', 'MapLibre GL JS · Esri satellite globe + labels'],
   ['Live data', 'NWS alerts · Open-Meteo · FEMA National Shelter System'],
   ['Data layer', 'Supabase Postgres, Realtime and Edge Functions'],
   ['Verification', 'Two independent checks: coherence + live weather context'],
@@ -160,7 +160,7 @@ export function AboutPage() {
               Live NWS alerts, community reports and open shelters, all in one view.
             </p>
           </div>
-          <Link to="/" className="btn-primary h-10 shrink-0 px-5 text-[13px]">
+          <Link to="/" className="btn-sky h-10 shrink-0 px-5 text-[13px]">
             Open FrostSense
             <ArrowRight size={14} />
           </Link>

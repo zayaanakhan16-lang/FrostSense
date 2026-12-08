@@ -12,7 +12,7 @@ export function ReportButton({ onReport }: { onReport: () => void }) {
     <button
       type="button"
       onClick={onReport}
-      className="btn-orange pointer-events-auto absolute right-3 top-[164px] z-30 h-10 px-3.5 text-[12px] shadow-float sm:right-6 sm:top-[84px] sm:h-11 sm:px-5 sm:text-sm"
+      className="btn-sky pointer-events-auto absolute left-3 top-[164px] z-30 h-10 px-3.5 text-[12px] shadow-float sm:left-1/2 sm:top-[84px] sm:h-11 sm:-translate-x-1/2 sm:px-5 sm:text-sm"
     >
       <Plus size={16} strokeWidth={2.6} />
       Report a hazard
@@ -36,7 +36,7 @@ export function WatchCta({
     <button
       type="button"
       onClick={onWatch}
-      className="pointer-events-auto absolute bottom-4 left-3 right-3 z-30 inline-flex h-12 items-center justify-center gap-2 rounded-full bg-accent-yellow px-5 text-[13px] font-bold text-ink shadow-float transition hover:bg-[#F5B312] active:scale-[0.99] sm:bottom-6 sm:left-1/2 sm:right-auto sm:w-auto sm:-translate-x-1/2 sm:text-sm"
+      className="pointer-events-auto absolute bottom-4 left-3 right-3 z-30 inline-flex h-12 items-center justify-center gap-2 rounded-full bg-accent-blue px-5 text-[13px] font-bold text-ink shadow-float transition hover:bg-[#22AEE8] active:scale-[0.99] sm:bottom-6 sm:left-1/2 sm:right-auto sm:w-auto sm:-translate-x-1/2 sm:text-sm"
     >
       <BellRing size={17} strokeWidth={2.3} />
       {label}

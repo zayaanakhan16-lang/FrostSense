@@ -2,10 +2,19 @@ import type { AiVerdict, AiVerification, ReportType, WeatherSnapshot } from './t
 import { fetchWeather, SNOW_CODES, ICE_CODES, RAIN_CODES, weatherLabel } from './weather';
 
 const TYPE_KEYWORDS: Record<ReportType, RegExp> = {
+  extreme_cold:
+    /cold|freez|temperature|wind chill|bitter|hypotherm|dangerous cold|below zero/i,
+  frostbite: /frostbite|frost bite|numb|skin|fingers|toes|exposed|white skin|tingl/i,
+  car_snowed: /snowed|buried|stuck|plow|drift|car|vehicle|truck|stranded|snow bank/i,
+  car_accident:
+    /crash|accident|collision|slide|skid|spun|ditch|rollover|black ice|fender|wreck/i,
+  ice_breaking:
+    /ice break|breaking|frozen lake|frozen river|thin ice|crack|fell through|open water/i,
+  downed_line: /line|wire|power|electric|outage|pole|transformer|spark/i,
+  roof_collapse: /roof|collapse|sag|structural|building|snow load|ceiling|awning/i,
+  flood: /flood|water|standing|overflow|puddle|drain|stream|creek|river/i,
   black_ice: /ice|icy|slick|slip|glare|freez|frozen|black ice/i,
   snow: /snow|drift|accumul|flake|powder|plow/i,
-  downed_line: /line|wire|power|electric|outage|pole|transformer|spark/i,
-  flood: /flood|water|standing|overflow|puddle|drain|stream|creek/i,
   freezing_rain: /freezing rain|ice glaze|glaze|sleet|ice pellet|icy rain/i,
   whiteout: /whiteout|visibility|blowing|blizzard|zero visibility|can't see/i,
   stranded: /stuck|strand|stall|trapped|car|vehicle|bus|slide off|ditch/i,
@@ -143,6 +152,48 @@ function weatherCheck(type: ReportType, w: WeatherSnapshot): AiVerdict {
       detail = ok
         ? 'winter conditions make being stranded hazardous'
         : `conditions are mild (${tempText}, wind ${Math.round(w.wind)} km/h)`;
+      break;
+    }
+    case 'extreme_cold': {
+      ok = temp <= -10 || w.apparent <= -12;
+      detail = ok
+        ? 'air and apparent temperature are in dangerous cold territory'
+        : `conditions are not cold enough for an extreme cold report (${tempText}, feels like ${Math.round(w.apparent)}°C)`;
+      break;
+    }
+    case 'frostbite': {
+      ok = w.apparent <= -15 || (temp <= -10 && windSignal);
+      detail = ok
+        ? 'wind chill is low enough for exposed skin to freeze'
+        : `apparent temperature is ${Math.round(w.apparent)}°C, above the frostbite threshold`;
+      break;
+    }
+    case 'car_snowed': {
+      ok = snowSignal || temp <= 0;
+      detail = ok
+        ? 'snow or freezing temperatures can bury or trap a vehicle'
+        : `no snow signal and the air is ${tempText}`;
+      break;
+    }
+    case 'car_accident': {
+      ok = iceSignal || snowSignal || (temp <= 2 && wet);
+      detail = ok
+        ? 'ice, snow or a wet freezing surface can cause a crash'
+        : `roads are unlikely to be icy (${tempText}, no frozen precipitation)`;
+      break;
+    }
+    case 'ice_breaking': {
+      ok = temp >= -8;
+      detail = ok
+        ? 'air near or above freezing can weaken lake and river ice'
+        : `deep cold (${tempText}) makes widespread ice breaking less likely`;
+      break;
+    }
+    case 'roof_collapse': {
+      ok = snowSignal || w.snowfall >= 2;
+      detail = ok
+        ? 'snow load is present and can stress a roof'
+        : 'no meaningful snow load is showing at this location';
       break;
     }
     case 'other': {

@@ -103,3 +103,60 @@ export function weatherTone(code: number): 'snow' | 'ice' | 'rain' | 'clear' | '
 export function formatTemp(celsius: number): string {
   return `${Math.round(celsius)}°C`;
 }
+
+export interface FrostbiteRisk {
+  minutes: number | null;
+  label: string;
+  detail: string;
+  tone: 'critical' | 'warning' | 'safe';
+}
+
+export function frostbiteRisk(apparent: number): FrostbiteRisk {
+  const feels = Math.round(apparent);
+  if (apparent <= -50) {
+    return {
+      minutes: 2,
+      label: 'Frostbite possible in about 2 min',
+      detail: `Exposed skin can freeze almost immediately at ${feels}°C apparent. Cover every inch of skin.`,
+      tone: 'critical',
+    };
+  }
+  if (apparent <= -40) {
+    return {
+      minutes: 5,
+      label: 'Frostbite possible in about 5 min',
+      detail: `At ${feels}°C apparent, exposed skin can freeze in minutes. Limit time outdoors.`,
+      tone: 'critical',
+    };
+  }
+  if (apparent <= -30) {
+    return {
+      minutes: 10,
+      label: 'Frostbite possible in about 10 min',
+      detail: `At ${feels}°C apparent, frostbite can set in within 10 minutes on exposed skin.`,
+      tone: 'critical',
+    };
+  }
+  if (apparent <= -25) {
+    return {
+      minutes: 15,
+      label: 'Frostbite possible in about 15 min',
+      detail: `At ${feels}°C apparent, exposed skin can freeze in about 15 minutes.`,
+      tone: 'critical',
+    };
+  }
+  if (apparent <= -20) {
+    return {
+      minutes: 30,
+      label: 'Frostbite possible in about 30 min',
+      detail: `At ${feels}°C apparent, frostbite is possible within 30 minutes with prolonged exposure.`,
+      tone: 'warning',
+    };
+  }
+  return {
+    minutes: null,
+    label: 'Low frostbite risk',
+    detail: `At ${feels}°C apparent, frostbite is not expected for most people during normal exposure.`,
+    tone: 'safe',
+  };
+}

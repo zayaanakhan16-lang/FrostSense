@@ -1,5 +1,7 @@
 -- FrostSense schema for Supabase
 -- Run in the SQL editor, then enable Realtime for hazard_reports.
+-- Report types: extreme_cold, frostbite, car_snowed, car_accident,
+-- ice_breaking, downed_line, roof_collapse, flood, other (plus legacy values).
 
 create extension if not exists pgcrypto;
 

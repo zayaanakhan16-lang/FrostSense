@@ -1,8 +1,9 @@
 import { useEffect, useState } from 'react';
 import { Link, NavLink, useLocation } from 'react-router-dom';
-import { Menu, Plus, Siren, X } from 'lucide-react';
+import { Menu, Plus, X } from 'lucide-react';
 import { Wordmark } from '../ui/Logo';
 import { cn } from '../../lib/utils';
+import { EmergencyDialer } from '../modals/EmergencyDialer';
 
 interface TopNavProps {
   onWatch: () => void;
@@ -37,8 +38,11 @@ export function TopNav({ onWatch, watchCount }: TopNavProps) {
           <NavLink to="/about" className={linkClass}>
             About
           </NavLink>
-          <NavLink to="/resources" className={linkClass}>
-            Resources
+          <NavLink to="/faq" className={linkClass}>
+            FAQ
+          </NavLink>
+          <NavLink to="/explore" className={linkClass}>
+            Explore
           </NavLink>
         </nav>
 
@@ -46,7 +50,7 @@ export function TopNav({ onWatch, watchCount }: TopNavProps) {
           <button
             type="button"
             onClick={onWatch}
-            className="btn-primary hidden h-9 px-3.5 text-[13px] sm:inline-flex"
+            className="btn-sky hidden h-9 px-3.5 text-[13px] sm:inline-flex"
           >
             <Plus size={15} strokeWidth={2.6} />
             Watch Area
@@ -59,20 +63,12 @@ export function TopNav({ onWatch, watchCount }: TopNavProps) {
           <button
             type="button"
             onClick={onWatch}
-            className="inline-flex h-9 w-9 items-center justify-center rounded-full bg-accent-yellow text-ink sm:hidden"
+            className="inline-flex h-9 w-9 items-center justify-center rounded-full bg-accent-blue text-ink sm:hidden"
             aria-label="Watch an area"
           >
             <Plus size={18} strokeWidth={2.6} />
           </button>
-          <a
-            href="tel:911"
-            className="btn-orange h-9 px-3 text-[13px]"
-            aria-label="Call 911 in an emergency"
-          >
-            <Siren size={15} strokeWidth={2.4} />
-            <span className="hidden sm:inline">Emergency?</span>
-            <span className="mono">911</span>
-          </a>
+          <EmergencyDialer />
           <button
             type="button"
             onClick={() => setMenuOpen((value) => !value)}
@@ -102,10 +98,16 @@ export function TopNav({ onWatch, watchCount }: TopNavProps) {
             About
           </NavLink>
           <NavLink
-            to="/resources"
+            to="/faq"
             className="block rounded-lg px-3 py-2.5 text-[13px] font-medium text-ink-2 transition hover:bg-slate-50 hover:text-ink"
           >
-            Resources
+            FAQ
+          </NavLink>
+          <NavLink
+            to="/explore"
+            className="block rounded-lg px-3 py-2.5 text-[13px] font-medium text-ink-2 transition hover:bg-slate-50 hover:text-ink"
+          >
+            Explore
           </NavLink>
         </nav>
       )}

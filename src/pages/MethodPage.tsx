@@ -37,7 +37,7 @@ const SOURCES = [
   {
     icon: Users,
     title: 'Community reports',
-    body: 'Anonymous observations from people on the ground: black ice, downed lines, flooding, whiteouts and more.',
+    body: 'Anonymous observations from people on the ground: extreme cold, frostbite, cars snowed in, crashes, ice breaking, downed lines, roof collapse, flooding and more.',
     link: null,
     linkLabel: null,
   },
@@ -332,7 +332,7 @@ export function MethodPage() {
               Open the live map and click any polygon or community pin.
             </p>
           </div>
-          <Link to="/" className="btn-primary h-10 shrink-0 px-5 text-[13px]">
+          <Link to="/" className="btn-sky h-10 shrink-0 px-5 text-[13px]">
             Open the live map
             <ArrowRight size={14} />
           </Link>

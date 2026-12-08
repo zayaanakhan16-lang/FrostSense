@@ -5,14 +5,20 @@ export type HazardSeverity = 'critical' | 'warning' | 'advisory' | 'info';
 export type HazardLayer = 'alert' | 'report' | 'resource';
 
 export type ReportType =
+  | 'extreme_cold'
+  | 'frostbite'
+  | 'car_snowed'
+  | 'car_accident'
+  | 'ice_breaking'
+  | 'downed_line'
+  | 'roof_collapse'
+  | 'flood'
+  | 'other'
   | 'black_ice'
   | 'snow'
-  | 'downed_line'
-  | 'flood'
   | 'freezing_rain'
   | 'whiteout'
-  | 'stranded'
-  | 'other';
+  | 'stranded';
 
 export interface AiVerdict {
   ok: boolean;
@@ -78,6 +84,7 @@ export interface Hazard {
   ends?: string;
   areaDesc?: string;
   createdAt: string;
+  demo?: boolean;
   aiVerification?: AiVerification | null;
   report?: HazardReport;
 }

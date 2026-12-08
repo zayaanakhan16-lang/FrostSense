@@ -63,24 +63,101 @@ export const REPORT_TYPES: {
   blurb: string;
   snowIce: boolean;
 }[] = [
-  { value: 'black_ice', label: 'Black ice', blurb: 'Invisible ice on roads or walkways', snowIce: true },
-  { value: 'snow', label: 'Snow', blurb: 'Accumulating snow or deep drifts', snowIce: true },
-  { value: 'downed_line', label: 'Downed line', blurb: 'Fallen power or utility line', snowIce: false },
-  { value: 'flood', label: 'Flooding', blurb: 'Standing or moving water', snowIce: false },
-  { value: 'freezing_rain', label: 'Freezing rain', blurb: 'Ice glaze forming on surfaces', snowIce: true },
-  { value: 'whiteout', label: 'Whiteout', blurb: 'Blowing snow with near-zero visibility', snowIce: true },
-  { value: 'stranded', label: 'Stranded', blurb: 'Vehicle or person stuck in snow', snowIce: true },
-  { value: 'other', label: 'Other', blurb: 'Another winter hazard', snowIce: false },
+  {
+    value: 'extreme_cold',
+    label: 'Extreme cold',
+    blurb: 'Dangerous cold or wind chill',
+    snowIce: true,
+  },
+  {
+    value: 'frostbite',
+    label: 'Frostbite risk',
+    blurb: 'Exposed skin at risk',
+    snowIce: true,
+  },
+  {
+    value: 'car_snowed',
+    label: 'Car snowed in',
+    blurb: 'Vehicle stuck or buried',
+    snowIce: true,
+  },
+  {
+    value: 'car_accident',
+    label: 'Car accident',
+    blurb: 'Crash or slide-off',
+    snowIce: true,
+  },
+  {
+    value: 'ice_breaking',
+    label: 'Ice breaking',
+    blurb: 'Thin ice on a lake or river',
+    snowIce: true,
+  },
+  {
+    value: 'downed_line',
+    label: 'Downed line',
+    blurb: 'Fallen power or utility line',
+    snowIce: false,
+  },
+  {
+    value: 'roof_collapse',
+    label: 'Roof collapse',
+    blurb: 'Snow load or structural failure',
+    snowIce: true,
+  },
+  {
+    value: 'flood',
+    label: 'Winter flooding',
+    blurb: 'Standing or moving water',
+    snowIce: false,
+  },
+  {
+    value: 'other',
+    label: 'Other',
+    blurb: 'Another winter hazard',
+    snowIce: false,
+  },
 ];
 
-export const REPORT_TYPE_META: Record<ReportType, { label: string; snowIce: boolean }> =
-  REPORT_TYPES.reduce(
+const LEGACY_TYPE_META: Record<
+  'black_ice' | 'snow' | 'freezing_rain' | 'whiteout' | 'stranded',
+  { label: string; snowIce: boolean }
+> = {
+  black_ice: { label: 'Black ice', snowIce: true },
+  snow: { label: 'Snow', snowIce: true },
+  freezing_rain: { label: 'Freezing rain', snowIce: true },
+  whiteout: { label: 'Whiteout', snowIce: true },
+  stranded: { label: 'Stranded', snowIce: true },
+};
+
+export const REPORT_TYPE_META: Record<ReportType, { label: string; snowIce: boolean }> = {
+  ...REPORT_TYPES.reduce(
     (acc, item) => {
       acc[item.value] = { label: item.label, snowIce: item.snowIce };
       return acc;
     },
     {} as Record<ReportType, { label: string; snowIce: boolean }>,
-  );
+  ),
+  ...LEGACY_TYPE_META,
+};
+
+export const PRIORITY_REPORT_TYPES = new Set<ReportType>([
+  'ice_breaking',
+  'car_snowed',
+  'car_accident',
+  'roof_collapse',
+  'downed_line',
+]);
+
+export function reportSeverity(type: ReportType): HazardSeverity {
+  if (['ice_breaking', 'car_snowed', 'roof_collapse', 'downed_line'].includes(type)) {
+    return 'critical';
+  }
+  if (['car_accident', 'frostbite', 'extreme_cold', 'flood'].includes(type)) {
+    return 'warning';
+  }
+  return 'info';
+}
 
 export const SNOW_ICE_TYPES = new Set(
   REPORT_TYPES.filter((t) => t.snowIce).map((t) => t.value as string),

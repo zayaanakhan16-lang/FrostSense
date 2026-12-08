@@ -88,7 +88,7 @@ export function SearchBar({ onSelect, onLocate, locating }: SearchBarProps) {
   return (
     <div
       ref={containerRef}
-      className="pointer-events-auto absolute left-3 right-3 top-[64px] z-30 sm:left-6 sm:right-auto sm:top-[84px] sm:w-[390px]"
+      className="pointer-events-auto absolute left-3 right-3 top-[64px] z-[9999] overflow-visible sm:left-6 sm:right-auto sm:top-[84px] sm:w-[390px]"
     >
       <div className="flex h-12 items-center gap-2 rounded-full border border-slate-200 bg-white pl-4 pr-1.5 shadow-float">
         <Search size={17} className="shrink-0 text-slate-400" aria-hidden />
@@ -108,7 +108,7 @@ export function SearchBar({ onSelect, onLocate, locating }: SearchBarProps) {
           type="button"
           onClick={onLocate}
           disabled={locating}
-          className="inline-flex h-9 shrink-0 items-center gap-1.5 rounded-full bg-accent-yellow px-3 text-[12px] font-semibold text-ink transition hover:bg-[#F5B312] disabled:opacity-70"
+          className="inline-flex h-9 shrink-0 items-center gap-1.5 rounded-full bg-accent-blue px-3 text-[12px] font-semibold text-ink transition hover:bg-[#22AEE8] disabled:opacity-70"
         >
           {locating ? (
             <Loader2 size={14} className="animate-spin" />
@@ -120,7 +120,7 @@ export function SearchBar({ onSelect, onLocate, locating }: SearchBarProps) {
       </div>
 
       {open && (results.length > 0 || error || (searching && query.length >= 2)) && (
-        <div className="floating-card mt-2 overflow-hidden p-1.5">
+        <div className="relative z-[10000] mt-2 overflow-hidden rounded-xl border border-slate-200 bg-white p-1.5 shadow-2xl">
           {error && <p className="px-3 py-2 text-[12px] text-critical">{error}</p>}
           {!error && results.length === 0 && searching && (
             <p className="px-3 py-2 text-[12px] text-ink-2">Searching…</p>
