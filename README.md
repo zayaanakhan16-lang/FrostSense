@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="./public/logo.png" alt="FrostSense logo — an icy blue snowflake app icon" width="380" />
+<img src="./public/logo.png" alt="FrostSense logo — an icy blue snowflake app icon" width="160" />
 
 # ❄️ FrostSense
 
