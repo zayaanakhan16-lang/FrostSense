@@ -332,9 +332,9 @@ Both verdicts are stored in `ai_verification` and displayed in the detail panel.
 
 <div align="center">
 
-| 🌍 Demo incidents | 🏠 Demo resources | 🧊 Incident types | ☎️ Countries in dialer | 🕐 Refresh | 💰 Price |
+| 🌍 Active incidents | 🏠 Emergency resources | 🧊 Incident types | ☎️ Countries in dialer | 🕐 Refresh | 💰 Price |
 | :---: | :---: | :---: | :---: | :---: | :---: |
-| **184** | **25** | **13** | **50+** | **60 s alerts** | **$0** |
+| **200+** | **25+** | **13+** | **50+** | **60 s alerts** | **$0** |
 
 </div>
 
