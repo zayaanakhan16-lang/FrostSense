@@ -1,0 +1,260 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    color-scheme: light;
+  }
+
+  html,
+  body,
+  #root {
+    height: 100%;
+  }
+
+  body {
+    @apply bg-mist text-ink antialiased;
+    font-feature-settings: 'cv02', 'cv03', 'cv04', 'cv11';
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  ::selection {
+    @apply bg-accent-yellow/40 text-ink;
+  }
+
+  button:focus-visible,
+  a:focus-visible,
+  input:focus-visible,
+  textarea:focus-visible,
+  select:focus-visible {
+    @apply outline-none ring-2 ring-primary/40 ring-offset-2 ring-offset-white;
+  }
+}
+
+@layer components {
+  .floating-card {
+    @apply rounded-2xl border border-slate-200/90 bg-white/95 shadow-float backdrop-blur-sm;
+  }
+
+  .pill {
+    @apply inline-flex items-center gap-1.5 rounded-full border border-slate-200 bg-white px-3 py-1.5 text-[12px] font-semibold text-ink-2 transition hover:border-slate-300 hover:text-ink;
+  }
+
+  .pill-active {
+    @apply border-primary bg-primary text-white hover:border-primary hover:text-white;
+  }
+
+  .btn-primary {
+    @apply inline-flex items-center justify-center gap-2 rounded-full bg-accent-yellow px-4 py-2 text-sm font-semibold text-ink shadow-sm transition hover:bg-[#F5B312] active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-60;
+  }
+
+  .btn-orange {
+    @apply inline-flex items-center justify-center gap-2 rounded-full bg-accent-orange px-4 py-2 text-sm font-semibold text-white shadow-sm transition hover:bg-[#EA6A0C] active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-60;
+  }
+
+  .btn-ghost {
+    @apply inline-flex items-center justify-center gap-2 rounded-full border border-slate-200 bg-white px-4 py-2 text-sm font-semibold text-ink-2 transition hover:border-slate-300 hover:text-ink active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-60;
+  }
+
+  .mono {
+    @apply font-mono tabular-nums;
+  }
+
+  .skeleton {
+    @apply relative overflow-hidden rounded-lg bg-slate-200/70;
+  }
+
+  .skeleton::after {
+    content: '';
+    @apply absolute inset-0 -translate-x-full animate-shimmer bg-gradient-to-r from-transparent via-white/70 to-transparent;
+  }
+}
+
+/* ── Map chrome ───────────────────────────────────────────── */
+.maplibregl-map {
+  font-family: Inter, system-ui, sans-serif;
+}
+
+.maplibregl-ctrl-attrib {
+  font-size: 10px !important;
+  background: rgba(255, 255, 255, 0.82) !important;
+  border-radius: 6px;
+}
+
+.maplibregl-ctrl-bottom-right {
+  bottom: 54px;
+  right: 6px;
+}
+
+@media (max-width: 639px) {
+  .maplibregl-ctrl-bottom-right {
+    bottom: 72px;
+  }
+}
+
+.maplibregl-canvas:focus {
+  outline: none;
+}
+
+.maplibregl-popup-content {
+  @apply rounded-xl border border-slate-200 p-3 text-sm shadow-float;
+}
+
+/* ── Map pins ─────────────────────────────────────────────── */
+.fs-pin {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 9999px;
+  border: 2px solid #fff;
+  background: #38bdf8;
+  color: #fff;
+  box-shadow:
+    0 4px 14px -2px rgba(15, 23, 42, 0.35),
+    0 1px 3px rgba(15, 23, 42, 0.2);
+  cursor: pointer;
+  transition:
+    transform 140ms ease,
+    box-shadow 140ms ease;
+}
+
+.fs-pin:hover {
+  transform: scale(1.08);
+}
+
+.fs-pin::after {
+  content: '';
+  position: absolute;
+  inset: -5px;
+  border-radius: 9999px;
+  border: 2px solid rgba(56, 189, 248, 0.85);
+  pointer-events: none;
+}
+
+.fs-pin--verified::after {
+  border-style: dashed;
+}
+
+.fs-pin--reported::after {
+  border-style: dotted;
+  border-width: 3px;
+  border-color: rgba(56, 189, 248, 0.7);
+}
+
+.fs-pin--confirmed {
+  box-shadow:
+    0 0 0 4px rgba(56, 189, 248, 0.22),
+    0 4px 14px -2px rgba(15, 23, 42, 0.35);
+}
+
+.fs-pin--confirmed::after {
+  border-color: rgba(56, 189, 248, 0.95);
+}
+
+.fs-pin--selected {
+  transform: scale(1.16);
+  box-shadow:
+    0 0 0 5px rgba(56, 189, 248, 0.3),
+    0 8px 20px -4px rgba(15, 23, 42, 0.4);
+}
+
+.fs-pin--resource {
+  background: #1e3a8a;
+}
+
+.fs-pin--resource::after {
+  border-color: rgba(30, 58, 138, 0.55);
+}
+
+.fs-pin--alert {
+  background: #dc2626;
+}
+
+.fs-pin--alert::after {
+  border-color: rgba(220, 38, 38, 0.5);
+}
+
+.fs-pin--warning {
+  background: #ea580c;
+}
+
+.fs-pin--warning::after {
+  border-color: rgba(234, 88, 12, 0.5);
+}
+
+.fs-user-dot {
+  position: relative;
+  width: 16px;
+  height: 16px;
+  border-radius: 9999px;
+  background: #38bdf8;
+  border: 3px solid #fff;
+  box-shadow: 0 0 0 1px rgba(15, 23, 42, 0.15);
+}
+
+.fs-user-dot::before {
+  content: '';
+  position: absolute;
+  inset: -7px;
+  border-radius: 9999px;
+  background: rgba(56, 189, 248, 0.55);
+  animation: fs-pulse 2s ease-out infinite;
+}
+
+@keyframes fs-pulse {
+  0% {
+    transform: scale(0.55);
+    opacity: 0.9;
+  }
+  100% {
+    transform: scale(2.2);
+    opacity: 0;
+  }
+}
+
+.fs-pin-label {
+  position: absolute;
+  top: 42px;
+  left: 50%;
+  transform: translateX(-50%);
+  white-space: nowrap;
+  border-radius: 6px;
+  background: rgba(15, 23, 42, 0.88);
+  color: #fff;
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  padding: 3px 6px;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 120ms ease;
+}
+
+.fs-pin:hover .fs-pin-label,
+.fs-pin--selected .fs-pin-label {
+  opacity: 1;
+}
+
+/* ── Utility ──────────────────────────────────────────────── */
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+.thin-scrollbar::-webkit-scrollbar {
+  width: 8px;
+}
+
+.thin-scrollbar::-webkit-scrollbar-thumb {
+  background: #cbd5e1;
+  border-radius: 9999px;
+  border: 2px solid #fff;
+}
