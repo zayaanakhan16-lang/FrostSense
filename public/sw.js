@@ -1,5 +1,5 @@
 const CACHE = 'frostsense-v1';
-const PRECACHE = ['/', '/manifest.webmanifest', '/apple-touch-icon.png'];
+const PRECACHE = ['/', '/manifest.webmanifest', '/logo.png'];
 
 self.addEventListener('install', (event) => {
   self.skipWaiting();
@@ -71,8 +71,8 @@ self.addEventListener('push', (event) => {
   event.waitUntil(
     self.registration.showNotification(payload.title, {
       body: payload.body,
-      icon: '/apple-touch-icon.png',
-      badge: '/apple-touch-icon.png',
+      icon: '/logo.png',
+      badge: '/logo.png',
       tag: payload.tag,
       data: { url: payload.url },
     }),

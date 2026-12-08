@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="./public/apple-touch-icon.png" alt="FrostSense logo — a snowflake radar over a winter map" width="160" />
+<img src="./public/logo.png" alt="FrostSense logo — an icy blue snowflake app icon" width="380" />
 
 # ❄️ FrostSense
 
