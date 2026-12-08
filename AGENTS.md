@@ -36,7 +36,6 @@ Repository-specific notes for future agents.
 - NWS APIs require a descriptive User-Agent in some environments; browser requests work, server-side fetches should set one.
 - Open-Meteo weather is fetched per map center and per report coordinate. Reports are verified against the report's coordinates, not the map center.
 - FEMA shelters come from the `NSS/OpenShelters` MapServer query; the feed can be empty or slow. Treat it as optional.
-- Vercel needs SPA rewrites for `/method`, `/about` and `/resources` (see `vercel.json`).
 - Push requires HTTPS, VAPID keys and the `notify-watch` function. Without them, watches still work locally and show in-page alerts.
 - `.fs-pin` must stay `position: absolute; top: 0; left: 0` because MapLibre sets the marker position via an inline transform. Changing it to `relative` puts every marker into normal flow and shifts pins below the map.
 - The search bar container uses `z-[9999]` and the dropdown `z-[10000]` with a solid white background and `shadow-2xl`; filter pills stay at `z-20`. Keep this order so results never render behind the filter row.

@@ -24,7 +24,7 @@
 [![Twemoji](https://img.shields.io/badge/Twemoji-SVG_Markers-1DA1F2?style=for-the-badge&logo=twitter&logoColor=white)](https://twemoji.twitter.com)
 [![PWA](https://img.shields.io/badge/PWA-Installable-5A0FC8?style=for-the-badge)](https://web.dev/progressive-web-apps)
 
-[![Live demo](https://img.shields.io/badge/Live_demo-work--2--axidhymbemywulyg.prod--runtime.all--hands.dev-10B981?style=for-the-badge&logo=vercel&logoColor=white)](https://work-2-axidhymbemywulyg.prod-runtime.all-hands.dev)
+[![Live demo](https://img.shields.io/badge/Live_demo-work--2--axidhymbemywulyg.prod--runtime.all--hands.dev-10B981?style=for-the-badge)](https://work-2-axidhymbemywulyg.prod-runtime.all-hands.dev)
 [![PRs Welcome](https://img.shields.io/badge/PRs-welcome-brightgreen?style=for-the-badge)](#-contributing)
 
 </div>
