@@ -54,8 +54,8 @@ export async function showHazardNotification(
   const options: NotificationOptions = {
     body,
     tag,
-    icon: '/logo.png',
-    badge: '/logo.png',
+    icon: '/apple-touch-icon.png',
+    badge: '/apple-touch-icon.png',
     data: { url },
   };
   try {
